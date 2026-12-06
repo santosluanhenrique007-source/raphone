@@ -1,16 +1,10 @@
 // Personalização da loja RAPHONE. Rode uma vez em cada banco novo: npm run loja:raphone
-// Para outra loja, copie este arquivo, troque os dados e o logo em public/marcas/.
+// Para outra loja, copie raphone.json com outro nome, troque os dados e o logo em public/marcas/.
+// O pacote de servidor local usa o mesmo JSON (npm run empacotar:windows -- --loja=raphone).
 import { PrismaClient } from "@prisma/client";
+import RAPHONE from "./raphone.json";
 
-export const RAPHONE = {
-  nomeFantasia: "RAPHONE",
-  corPrimaria: "#ffd400",
-  logoUrl: "/marcas/raphone.png",
-  municipio: "Nossa Senhora de Lourdes",
-  uf: "SE",
-  regimeTributario: "SIMPLES_NACIONAL",
-  modeloFiscalPadrao: "NFCE",
-};
+export { RAPHONE };
 
 export async function aplicarLoja(prisma: PrismaClient) {
   await prisma.configuracaoLoja.upsert({

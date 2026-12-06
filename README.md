@@ -77,13 +77,36 @@ Cada loja roda sua própria cópia (banco e servidor separados). Para personaliz
 copie `prisma/lojas/raphone.ts`, troque nome, cor e logo (em `public/marcas/`), e rode o script uma vez.
 O dono também pode trocar logo e cores pela tela **Configurações**.
 
-## Produção
+## Servidor local na loja (Windows)
+
+Para rodar num computador da própria loja, sem hospedagem na nuvem:
+
+```bash
+npm run empacotar:windows
+```
+
+Isso gera `dist/RAPHONE-Servidor-windows.zip` (cerca de 95 MB) com tudo dentro: Node.js portátil,
+o sistema já compilado e os iniciadores. No computador da loja basta descompactar e dar dois cliques em
+**Iniciar RAPHONE.bat**. Não precisa instalar nada.
+
+- Banco de dados em `dados/loja.db` (SQLite), atualizado automaticamente quando sai versão nova.
+- Backup automático ao ligar e a cada 4 horas em `backups/`, e **Fazer backup agora.bat** para backup manual.
+- Celulares e outros PCs da loja acessam pelo endereço mostrado na janela (ex.: `http://192.168.0.10:3000`).
+- Porta e token da Focus NFe ficam em `configuracao.txt`.
+- Instruções para o lojista no `LEIA-ME.txt` do pacote.
+
+O GitHub Actions gera e testa esse pacote num Windows de verdade a cada pull request
+(aba **Actions** > *Pacote servidor local (Windows)* > artefato `RAPHONE-Servidor-windows`).
+
+Para outra loja: `npm run empacotar:windows -- --loja=outraloja` (usa `prisma/lojas/outraloja.json`).
+
+## Produção (nuvem)
 
 1. Crie um banco PostgreSQL (ex.: Neon, Supabase, Railway).
 2. Em `prisma/schema.prisma`, troque `provider = "sqlite"` por `provider = "postgresql"`.
    Apague a pasta `prisma/migrations` e gere uma nova migração com `npx prisma migrate dev --name inicial`
    apontando para o Postgres.
-3. Configure `DATABASE_URL` (e as variáveis da Focus NFe) no servidor e rode
+3. Configure `DATABASE_URL`, `COOKIE_SEGURO="true"` (servidor com HTTPS) e as variáveis da Focus NFe, e rode
    `npm run db:deploy && npm run loja:raphone && npm run build && npm start`
    (ou publique na Vercel / Railway).
 
@@ -97,6 +120,8 @@ src/lib/relatorios.ts  cálculos de faturamento e estoque
 src/lib/auth.ts        login, sessões e permissões
 src/lib/fiscal/        montagem e envio de NFC-e / NF-e para a Focus NFe
 prisma/lojas/          personalização de cada loja (nome, cor, logo)
+servidor-local/        iniciador, backup e instruções do pacote de servidor local
+scripts/empacotar.mjs  gera o pacote .zip do servidor local
 src/app/…              telas do sistema
 tests/                 testes automáticos
 ```

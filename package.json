@@ -13,7 +13,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "loja:raphone": "tsx prisma/lojas/raphone.ts"
+    "loja:raphone": "tsx prisma/lojas/raphone.ts",
+    "empacotar:windows": "node scripts/empacotar.mjs --plataforma=windows"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

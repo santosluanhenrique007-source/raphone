@@ -1,0 +1,41 @@
+%NOME_LOJA% - SISTEMA DE GESTAO (servidor local)
+================================================
+
+COMO LIGAR
+1. De dois cliques em "Iniciar %NOME_LOJA%.bat".
+   Na primeira vez o Windows pode perguntar sobre o Firewall: marque
+   "Redes privadas" e clique em "Permitir acesso" (para os celulares e
+   outros computadores da loja conseguirem entrar).
+2. O navegador abre sozinho. No primeiro acesso, crie o usuario do DONO.
+3. A janela preta mostra o endereco para usar nos outros aparelhos da loja
+   (ex.: http://192.168.0.10:3000). Eles precisam estar no mesmo Wi-Fi.
+4. NAO FECHE a janela preta enquanto a loja estiver usando o sistema.
+
+LIGAR JUNTO COM O WINDOWS (opcional)
+- Aperte Windows+R, digite  shell:startup  e de Enter.
+- Clique com o botao direito em "Iniciar %NOME_LOJA%.bat" > Criar atalho,
+  e arraste o atalho para a pasta que abriu.
+
+DICA: deixe o IP deste computador fixo no roteador (reserva de DHCP), para o
+endereco dos outros aparelhos nao mudar.
+
+BACKUP
+- Toda vez que o sistema liga, e a cada 4 horas, uma copia do banco e salva
+  na pasta "backups". Sao mantidas as 60 copias mais recentes.
+- "Fazer backup agora.bat" faz uma copia na hora (pode usar com o sistema ligado).
+- IMPORTANTE: copie a pasta "backups" para um pen drive ou para a nuvem
+  (Google Drive, OneDrive) com frequencia. Se o computador estragar, e so
+  isso que salva os dados.
+
+RESTAURAR UM BACKUP
+1. Feche a janela preta do sistema.
+2. Renomeie "dados\loja.db" para "dados\loja-antigo.db".
+3. Copie o backup desejado da pasta "backups" para "dados" e renomeie para "loja.db".
+4. Abra o sistema de novo.
+
+NOTA FISCAL E PORTA
+- Edite "configuracao.txt" (Bloco de Notas) e reabra o sistema.
+
+ATUALIZAR PARA UMA VERSAO NOVA
+- Feche o sistema, apague so a pasta "sistema" e coloque a pasta "sistema"
+  da versao nova no lugar. NAO apague "dados", "backups" nem "configuracao.txt".

@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { configuracaoLoja, corTextoSobre } from "@/lib/loja";
 
+// Nome, cor e logo vêm do banco: nada é gerado no build.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const loja = await configuracaoLoja();
   return {

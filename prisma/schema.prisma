@@ -3,7 +3,9 @@
 // Campos "tipo"/"status" são String com os valores listados em src/lib/constantes.ts.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // "windows" inclui o motor do Prisma para o pacote de servidor local no Windows
+  binaryTargets = ["native", "windows"]
 }
 
 datasource db {

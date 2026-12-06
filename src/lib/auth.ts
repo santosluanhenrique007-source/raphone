@@ -34,7 +34,8 @@ export async function criarSessao(usuarioId: number) {
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // Só exige HTTPS quando configurado (servidor na nuvem). Na rede local da loja o acesso é por http.
+    secure: process.env.COOKIE_SEGURO === "true",
     path: "/",
     expires: expiraEm,
   });
