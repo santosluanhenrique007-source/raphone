@@ -1,0 +1,62 @@
+name: Pacote servidor local (Windows)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+        env:
+          DATABASE_URL: file:./test.db
+
+  pacote-windows:
+    runs-on: windows-latest
+    needs: testes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gerar pacote
+        run: npm run empacotar:windows
+        env:
+          DATABASE_URL: file:./build.db
+      - name: Testar o pacote (liga o servidor e abre o login)
+        shell: pwsh
+        run: |
+          Expand-Archive dist/RAPHONE-Servidor-windows.zip -DestinationPath $env:RUNNER_TEMP/teste
+          $pasta = "$env:RUNNER_TEMP/teste/RAPHONE-Servidor"
+          $env:SEM_NAVEGADOR = "1"
+          $proc = Start-Process -FilePath "$pasta/sistema/node/node.exe" -ArgumentList "sistema/scripts/iniciar.mjs" -WorkingDirectory $pasta -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP/srv.log" -RedirectStandardError "$env:RUNNER_TEMP/srv.err"
+          $ok = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 2
+            try {
+              $r = Invoke-WebRequest -Uri "http://localhost:3000/login" -UseBasicParsing
+              if ($r.Content -match "Primeiro acesso") { $ok = $true; break }
+            } catch {}
+          }
+          Get-Content "$env:RUNNER_TEMP/srv.log"; Get-Content "$env:RUNNER_TEMP/srv.err"
+          if (-not $ok) { throw "O servidor do pacote não respondeu" }
+          & "$pasta/sistema/node/node.exe" "$pasta/sistema/scripts/backup.mjs"
+          if (-not (Get-ChildItem "$pasta/backups/*.db")) { throw "Backup não foi criado" }
+          Stop-Process -Id $proc.Id -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAPHONE-Servidor-windows
+          path: dist/RAPHONE-Servidor-windows.zip
+          retention-days: 30
