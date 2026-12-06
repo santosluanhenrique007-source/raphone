@@ -73,7 +73,7 @@ export function CamposProduto({ categorias, produto }: { categorias: Categoria[]
         )}
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-4">
+      <fieldset className="grid gap-4 sm:grid-cols-5">
         <legend className="mb-2 text-sm font-semibold">Dados fiscais (para nota fiscal)</legend>
         <div>
           <label className="label">NCM</label>
@@ -86,6 +86,10 @@ export function CamposProduto({ categorias, produto }: { categorias: Categoria[]
         <div>
           <label className="label">CFOP</label>
           <input name="cfop" className="input" defaultValue={p?.cfop ?? ""} placeholder="5102" />
+        </div>
+        <div>
+          <label className="label">CSOSN / CST ICMS</label>
+          <input name="icmsSituacao" className="input" defaultValue={p?.icmsSituacao ?? ""} placeholder="padrão da loja" />
         </div>
         <div>
           <label className="label">Origem</label>

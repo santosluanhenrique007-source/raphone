@@ -48,6 +48,8 @@ model Produto {
   cest           String?
   cfop           String?
   origem         String?   @default("0")
+  // CSOSN (Simples Nacional) ou CST do ICMS. Vazio = usa o padrão da configuração da loja.
+  icmsSituacao   String?
 
   ativo          Boolean   @default(true)
   createdAt      DateTime  @default(now())
@@ -81,7 +83,14 @@ model Fornecedor {
   cpfCnpj       String?  @unique
   telefone      String?
   email         String?
-  endereco      String?
+  inscricaoEstadual String?
+  cep           String?
+  logradouro    String?
+  numero        String?
+  complemento   String?
+  bairro        String?
+  municipio     String?
+  uf            String?
   observacao    String?
   createdAt     DateTime @default(now())
   movimentacoes MovimentacaoEstoque[]
@@ -93,7 +102,15 @@ model Cliente {
   cpfCnpj    String?  @unique
   telefone   String?
   email      String?
-  endereco   String?
+  // Endereço estruturado: obrigatório para NF-e (modelo 55)
+  inscricaoEstadual String?
+  cep        String?
+  logradouro String?
+  numero     String?
+  complemento String?
+  bairro     String?
+  municipio  String?
+  uf         String?
   observacao String?
   createdAt  DateTime @default(now())
   vendas     Venda[]
@@ -115,6 +132,8 @@ model MovimentacaoEstoque {
   vendaId       Int?
   venda         Venda?      @relation(fields: [vendaId], references: [id])
   documento     String?     // nº da nota do fornecedor, etc.
+  usuarioId     Int?
+  usuario       Usuario?    @relation(fields: [usuarioId], references: [id])
   observacao    String?
   createdAt     DateTime    @default(now())
 
@@ -126,6 +145,8 @@ model Venda {
   id             Int       @id @default(autoincrement())
   clienteId      Int?
   cliente        Cliente?  @relation(fields: [clienteId], references: [id])
+  usuarioId      Int?
+  usuario        Usuario?  @relation(fields: [usuarioId], references: [id])
   subtotal       Int
   desconto       Int       @default(0)
   total          Int
@@ -135,9 +156,18 @@ model Venda {
   parcelas       Int       @default(1)
   // CONCLUIDA | CANCELADA
   status         String    @default("CONCLUIDA")
-  // NAO_EMITIDA | PENDENTE | EMITIDA | ERRO | CANCELADA
+  // NAO_EMITIDA | PROCESSANDO | EMITIDA | ERRO | CANCELADA
   statusFiscal   String    @default("NAO_EMITIDA")
+  // NFCE (cupom, consumidor final) | NFE (modelo 55)
+  modeloFiscal   String?
+  refFiscal      String?   @unique // referência enviada ao provedor (Focus NFe)
   chaveNfe       String?
+  numeroNota     String?
+  serieNota      String?
+  urlDanfe       String?
+  urlXml         String?
+  mensagemFiscal String?
+  ambienteFiscal String?   // HOMOLOGACAO | PRODUCAO
   observacao     String?
   createdAt      DateTime  @default(now())
   canceladaEm    DateTime?
@@ -159,4 +189,58 @@ model VendaItem {
   custoUnitario Int
   total         Int
   seriais       ItemSerial[]
+}
+
+// Dados da loja. Uma linha só (id = 1). Permite reaproveitar o sistema para outras lojas.
+model ConfiguracaoLoja {
+  id                  Int     @id @default(1)
+  nomeFantasia        String  @default("Minha Loja")
+  razaoSocial         String?
+  cnpj                String?
+  inscricaoEstadual   String?
+  inscricaoMunicipal  String?
+  telefone            String?
+  email               String?
+  cep                 String?
+  logradouro          String?
+  numero              String?
+  complemento         String?
+  bairro              String?
+  municipio           String?
+  uf                  String?
+  corPrimaria         String  @default("#2563eb")
+  // URL do logo: caminho em /public (ex.: /marcas/raphone.png) ou imagem enviada (data URL)
+  logoUrl             String?
+  mensagemComprovante String?
+  // SIMPLES_NACIONAL | SIMPLES_EXCESSO_SUBLIMITE | REGIME_NORMAL
+  regimeTributario    String  @default("SIMPLES_NACIONAL")
+  cfopPadrao          String  @default("5102")
+  icmsSituacaoPadrao  String  @default("102")
+  pisSituacaoPadrao   String  @default("49")
+  cofinsSituacaoPadrao String @default("49")
+  // NFCE | NFE: modelo sugerido no PDV
+  modeloFiscalPadrao  String  @default("NFCE")
+  updatedAt           DateTime @updatedAt
+}
+
+model Usuario {
+  id            Int      @id @default(autoincrement())
+  nome          String
+  login         String   @unique
+  senhaHash     String
+  // DONO | GERENTE | VENDEDOR
+  papel         String   @default("VENDEDOR")
+  ativo         Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  sessoes       Sessao[]
+  vendas        Venda[]
+  movimentacoes MovimentacaoEstoque[]
+}
+
+model Sessao {
+  id        String   @id // token aleatório guardado no cookie (hash)
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  expiraEm  DateTime
+  createdAt DateTime @default(now())
 }

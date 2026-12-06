@@ -5,3 +5,6 @@
 - Toda mudança de estoque passa por `movimentar()` em `src/lib/estoque.ts` dentro de uma transação, para gerar histórico e impedir estoque negativo.
 - Campos de tipo/status são String; os valores válidos ficam em `src/lib/constantes.ts`.
 - `npm test` usa um banco separado (`prisma/test.db`), recriado a cada execução.
+- Toda página e server action protegida começa com `exigirUsuario("PERMISSAO")` (`src/lib/auth.ts`). Server actions são endpoints públicos: nunca confie só no menu escondido.
+- Permissões por papel ficam em `PERMISSOES` (`src/lib/constantes.ts`).
+- Dados da loja vêm de `configuracaoLoja()`; não escreva "RAPHONE" fixo no código (o sistema é reaproveitado em outras lojas).

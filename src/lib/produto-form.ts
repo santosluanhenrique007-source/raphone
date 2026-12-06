@@ -19,5 +19,6 @@ export function dadosProduto(fd: FormData) {
     cest: texto(fd, "cest"),
     cfop: texto(fd, "cfop"),
     origem: texto(fd, "origem") ?? "0",
+    icmsSituacao: texto(fd, "icmsSituacao"),
   };
 }

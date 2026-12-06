@@ -1,9 +1,11 @@
 // Dados de exemplo para testar o sistema. Rode: npm run db:seed
 import { PrismaClient } from "@prisma/client";
+import { aplicarLoja } from "./lojas/raphone";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  await aplicarLoja(prisma);
   if (await prisma.produto.count()) {
     console.log("Banco já tem produtos; seed ignorado.");
     return;
@@ -22,7 +24,7 @@ async function main() {
 
   const iphone = await prisma.produto.create({
     data: {
-      sku: "CEL-IP15-128-PT", nome: "iPhone 15 128GB Preto", marca: "Apple", categoriaId: celulares.id,
+      sku: "CEL-IP15-128-PT", nome: "iPhone 15 128GB Preto", marca: "Apple", categoriaId: celulares.id, codigoBarras: "7890000000004",
       precoCusto: 450000, precoVenda: 549900, estoqueMinimo: 2, controlaSerial: true, ncm: "85171300", cfop: "5102",
     },
   });

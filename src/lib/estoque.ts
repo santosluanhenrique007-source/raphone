@@ -23,6 +23,7 @@ export async function movimentar(
     vendaId?: number | null;
     documento?: string | null;
     observacao?: string | null;
+    usuarioId?: number | null;
   },
 ) {
   if (!Number.isInteger(dados.quantidade) || dados.quantidade === 0) {
@@ -57,6 +58,7 @@ export async function movimentar(
       vendaId: dados.vendaId ?? null,
       documento: dados.documento ?? null,
       observacao: dados.observacao ?? null,
+      usuarioId: dados.usuarioId ?? null,
     },
   });
 }
@@ -74,6 +76,7 @@ export async function registrarEntrada(dados: {
   documento?: string | null;
   observacao?: string | null;
   seriais?: string[];
+  usuarioId?: number | null;
 }) {
   if (!Number.isInteger(dados.quantidade) || dados.quantidade <= 0) {
     throw new ErroNegocio("A quantidade de entrada deve ser maior que zero.");
@@ -122,6 +125,7 @@ export async function registrarEntrada(dados: {
       fornecedorId: dados.fornecedorId,
       documento: dados.documento,
       observacao: dados.observacao,
+      usuarioId: dados.usuarioId,
     });
   });
 }
@@ -136,6 +140,7 @@ export async function registrarSaidaOuAjuste(dados: {
   quantidade: number; // SAIDA: quantidade que saiu. AJUSTE: estoque contado.
   observacao?: string | null;
   seriais?: string[];
+  usuarioId?: number | null;
 }) {
   return prisma.$transaction(async (tx) => {
     const produto = await tx.produto.findUnique({ where: { id: dados.produtoId } });
@@ -170,6 +175,7 @@ export async function registrarSaidaOuAjuste(dados: {
       tipo: dados.tipo,
       quantidade: delta,
       observacao: dados.observacao,
+      usuarioId: dados.usuarioId,
     });
   });
 }

@@ -8,7 +8,9 @@
     @apply mb-1 block text-xs font-medium text-slate-600;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1 rounded-md px-4 py-2 text-sm font-semibold hover:brightness-95 disabled:opacity-50;
+    background-color: var(--cor-loja, #2563eb);
+    color: var(--cor-loja-texto, #fff);
   }
   .btn-sec {
     @apply inline-flex items-center justify-center gap-1 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50;

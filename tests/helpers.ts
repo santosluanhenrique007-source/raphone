@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 
 export async function limparBanco() {
+  await prisma.sessao.deleteMany();
   await prisma.itemSerial.deleteMany();
   await prisma.movimentacaoEstoque.deleteMany();
   await prisma.vendaItem.deleteMany();
@@ -9,6 +10,8 @@ export async function limparBanco() {
   await prisma.categoria.deleteMany();
   await prisma.cliente.deleteMany();
   await prisma.fornecedor.deleteMany();
+  await prisma.usuario.deleteMany();
+  await prisma.configuracaoLoja.deleteMany();
 }
 
 let seq = 0;

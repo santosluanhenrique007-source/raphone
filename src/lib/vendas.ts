@@ -18,6 +18,7 @@ export async function registrarVenda(dados: {
   formaPagamento: string;
   parcelas?: number;
   observacao?: string | null;
+  usuarioId?: number | null;
 }) {
   if (!dados.itens.length) throw new ErroNegocio("Adicione ao menos um produto.");
   if (!(dados.formaPagamento in FORMAS_PAGAMENTO)) {
@@ -57,6 +58,7 @@ export async function registrarVenda(dados: {
     const venda = await tx.venda.create({
       data: {
         clienteId: dados.clienteId ?? null,
+        usuarioId: dados.usuarioId ?? null,
         subtotal,
         desconto,
         total: subtotal - desconto,
@@ -94,6 +96,7 @@ export async function registrarVenda(dados: {
         tipo: "VENDA",
         quantidade: -l.item.quantidade,
         vendaId: venda.id,
+        usuarioId: dados.usuarioId,
       });
     }
 
@@ -102,7 +105,7 @@ export async function registrarVenda(dados: {
 }
 
 /** Cancela a venda e devolve os itens ao estoque. */
-export async function cancelarVenda(vendaId: number, motivo?: string) {
+export async function cancelarVenda(vendaId: number, motivo?: string, usuarioId?: number | null) {
   return prisma.$transaction(async (tx) => {
     const venda = await tx.venda.findUnique({
       where: { id: vendaId },
@@ -110,6 +113,9 @@ export async function cancelarVenda(vendaId: number, motivo?: string) {
     });
     if (!venda) throw new ErroNegocio("Venda não encontrada.");
     if (venda.status === "CANCELADA") throw new ErroNegocio("Esta venda já foi cancelada.");
+    if (venda.statusFiscal === "EMITIDA" || venda.statusFiscal === "PROCESSANDO") {
+      throw new ErroNegocio("Esta venda tem nota fiscal. Cancele a nota primeiro e depois a venda.");
+    }
 
     for (const item of venda.itens) {
       if (item.seriais.length) {
@@ -124,6 +130,7 @@ export async function cancelarVenda(vendaId: number, motivo?: string) {
         quantidade: item.quantidade,
         vendaId: venda.id,
         observacao: motivo ?? null,
+        usuarioId,
       });
     }
 

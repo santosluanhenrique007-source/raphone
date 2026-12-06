@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { usuarioAtual } from "@/lib/auth";
 
 /** Busca para o PDV: nome, SKU, código de barras ou IMEI. */
 export async function GET(req: Request) {
+  if (!(await usuarioAtual())) return NextResponse.json({ erro: "Não autenticado" }, { status: 401 });
   const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
   if (!q) return NextResponse.json([]);
   const produtos = await prisma.produto.findMany({
