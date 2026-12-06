@@ -1,0 +1,162 @@
+// Esquema do banco do RAPHONE.
+// Valores em dinheiro são guardados em CENTAVOS (Int) para evitar erro de arredondamento.
+// Campos "tipo"/"status" são String com os valores listados em src/lib/constantes.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Categoria {
+  id        Int       @id @default(autoincrement())
+  nome      String    @unique
+  // CELULAR | ELETRONICO | ACESSORIO | ROUPA | PERFUME | OUTRO
+  tipo      String    @default("OUTRO")
+  produtos  Produto[]
+  createdAt DateTime  @default(now())
+}
+
+model Produto {
+  id             Int       @id @default(autoincrement())
+  sku            String    @unique
+  codigoBarras   String?   @unique
+  nome           String
+  marca          String?
+  descricao      String?
+  categoriaId    Int?
+  categoria      Categoria? @relation(fields: [categoriaId], references: [id])
+
+  // Variações (roupas/perfumes): cada combinação tamanho/cor/volume é um produto (SKU) próprio.
+  tamanho        String?
+  cor            String?
+
+  precoCusto     Int       @default(0)
+  precoVenda     Int       @default(0)
+  estoqueAtual   Int       @default(0)
+  estoqueMinimo  Int       @default(0)
+  unidade        String    @default("UN")
+
+  // Celulares e eletrônicos: cada unidade tem IMEI / número de série.
+  controlaSerial Boolean   @default(false)
+
+  // Dados fiscais (usados na emissão de NF-e / NFC-e)
+  ncm            String?
+  cest           String?
+  cfop           String?
+  origem         String?   @default("0")
+
+  ativo          Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  seriais        ItemSerial[]
+  movimentacoes  MovimentacaoEstoque[]
+  itensVenda     VendaItem[]
+
+  @@index([nome])
+}
+
+model ItemSerial {
+  id          Int       @id @default(autoincrement())
+  produtoId   Int
+  produto     Produto   @relation(fields: [produtoId], references: [id])
+  serial      String    @unique // IMEI ou número de série
+  // EM_ESTOQUE | VENDIDO | BAIXADO
+  status      String    @default("EM_ESTOQUE")
+  vendaItemId Int?
+  vendaItem   VendaItem? @relation(fields: [vendaItemId], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([produtoId, status])
+}
+
+model Fornecedor {
+  id            Int      @id @default(autoincrement())
+  nome          String
+  cpfCnpj       String?  @unique
+  telefone      String?
+  email         String?
+  endereco      String?
+  observacao    String?
+  createdAt     DateTime @default(now())
+  movimentacoes MovimentacaoEstoque[]
+}
+
+model Cliente {
+  id         Int      @id @default(autoincrement())
+  nome       String
+  cpfCnpj    String?  @unique
+  telefone   String?
+  email      String?
+  endereco   String?
+  observacao String?
+  createdAt  DateTime @default(now())
+  vendas     Venda[]
+}
+
+// Toda alteração de estoque gera uma linha aqui (histórico/auditoria).
+model MovimentacaoEstoque {
+  id            Int         @id @default(autoincrement())
+  produtoId     Int
+  produto       Produto     @relation(fields: [produtoId], references: [id])
+  // ENTRADA | SAIDA | AJUSTE | VENDA | CANCELAMENTO_VENDA
+  tipo          String
+  // Positivo = entrou, negativo = saiu
+  quantidade    Int
+  estoqueApos   Int
+  custoUnitario Int?
+  fornecedorId  Int?
+  fornecedor    Fornecedor? @relation(fields: [fornecedorId], references: [id])
+  vendaId       Int?
+  venda         Venda?      @relation(fields: [vendaId], references: [id])
+  documento     String?     // nº da nota do fornecedor, etc.
+  observacao    String?
+  createdAt     DateTime    @default(now())
+
+  @@index([produtoId, createdAt])
+  @@index([createdAt])
+}
+
+model Venda {
+  id             Int       @id @default(autoincrement())
+  clienteId      Int?
+  cliente        Cliente?  @relation(fields: [clienteId], references: [id])
+  subtotal       Int
+  desconto       Int       @default(0)
+  total          Int
+  custoTotal     Int       @default(0)
+  // DINHEIRO | PIX | CARTAO_DEBITO | CARTAO_CREDITO | CREDIARIO | OUTRO
+  formaPagamento String
+  parcelas       Int       @default(1)
+  // CONCLUIDA | CANCELADA
+  status         String    @default("CONCLUIDA")
+  // NAO_EMITIDA | PENDENTE | EMITIDA | ERRO | CANCELADA
+  statusFiscal   String    @default("NAO_EMITIDA")
+  chaveNfe       String?
+  observacao     String?
+  createdAt      DateTime  @default(now())
+  canceladaEm    DateTime?
+
+  itens          VendaItem[]
+  movimentacoes  MovimentacaoEstoque[]
+
+  @@index([createdAt])
+}
+
+model VendaItem {
+  id            Int      @id @default(autoincrement())
+  vendaId       Int
+  venda         Venda    @relation(fields: [vendaId], references: [id])
+  produtoId     Int
+  produto       Produto  @relation(fields: [produtoId], references: [id])
+  quantidade    Int
+  precoUnitario Int
+  custoUnitario Int
+  total         Int
+  seriais       ItemSerial[]
+}
